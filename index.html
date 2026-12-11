@@ -115,7 +115,6 @@ a{color:var(--primary)}
 					transform-style:preserve-3d;
 					will-change:transform;
 				}
-				/* بازتاب شیشه‌ای در گوشه‌ی بالا-راست */
 				.card::after{
 					content:'';
 					position:absolute;inset:0;border-radius:inherit;
@@ -140,7 +139,7 @@ a{color:var(--primary)}
 					text-shadow:0 0 18px rgba(192,132,252,.3);
 				}
 				
-				/* ============================ دکمه‌های سه‌بعدی نئونی ============================ */
+				/* ============================ دکمه‌ها ============================ */
 				button{
 					font:inherit;color:var(--text);
 					background:linear-gradient(180deg,rgba(168,85,247,.22),rgba(139,92,246,.12));
@@ -204,7 +203,7 @@ a{color:var(--primary)}
 				button.full{width:100%}
 				
 				/* ============================ فیلدها ============================ */
-				input[type=text],input[type=password],textarea{
+				input[type=text],input[type=password],input[type=date],textarea{
 					width:100%;font:inherit;color:var(--text);
 					background:linear-gradient(180deg,rgba(8,5,16,.7),rgba(8,5,16,.5));
 					border:1px solid rgba(192,132,252,.22);
@@ -225,6 +224,22 @@ a{color:var(--primary)}
 				}
 				input::placeholder,textarea::placeholder{color:rgba(167,155,199,.5)}
 				input[dir=ltr]{text-align:left;letter-spacing:.5px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px}
+				
+				/* کالبدشکافی فیلد تاریخ */
+				input[type=date]{
+					color-scheme: dark;
+					font-family:inherit;
+					cursor:pointer;
+					padding: 10px 12px;
+				}
+				input[type=date]::-webkit-calendar-picker-indicator {
+					filter: invert(1) sepia(1) saturate(5) hue-rotate(240deg);
+					cursor: pointer;
+					opacity: .7;
+				}
+				input[type=date]::-webkit-calendar-picker-indicator:hover {
+					opacity: 1;
+				}
 				
 				/* ============================ کارت کد امروز ============================ */
 				.today-head{
@@ -251,11 +266,23 @@ a{color:var(--primary)}
 					color:#6ee7b7;
 					box-shadow:0 0 18px rgba(52,211,153,.22);
 				}
-				.code-entry{display:flex;gap:8px}
-				.code-entry input{flex:1;min-width:0}
+				.code-entry{display:flex;gap:8px;flex-wrap:wrap}
+				.code-entry input[type=text]{flex:2 1 180px;min-width:0}
+				.code-entry input[type=date]{flex:1 1 120px;min-width:0}
 				.code-entry button{flex:0 0 auto}
 				.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 				.btn-row button{flex:1 1 auto;min-width:max-content}
+				
+				.active-dates{
+					margin-top:12px;font-size:11.5px;color:var(--muted);
+					display:flex;gap:6px;flex-wrap:wrap;align-items:center;
+				}
+				.active-dates span{
+					background:rgba(168,85,247,.15);
+					border:1px solid rgba(192,132,252,.3);
+					padding:2px 8px;border-radius:6px;
+					font-family:ui-monospace,monospace;direction:ltr;
+				}
 				
 				/* ============================ QR ============================ */
 				.qr-box{
@@ -288,7 +315,7 @@ a{color:var(--primary)}
 					box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 0 20px rgba(168,85,247,.18);
 				}
 				
-				/* ============================ سوییچ حالت (سه‌بعدی) ============================ */
+				/* ============================ سوییچ حالت ============================ */
 				.mode-toggle{
 					position:relative;display:grid;grid-template-columns:1fr 1fr;
 					background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
@@ -586,16 +613,17 @@ a{color:var(--primary)}
 				<div id="wzCodeNone">
 				<button id="wzGenCode" class="primary full">✨ ساخت کد امروز</button>
 				<div class="divider"></div>
-				<label class="hint" for="wzCodeInput">یا کد امروز را وارد کنید:</label>
+				<label class="hint" for="wzCodeInput">یا کد را وارد کنید (تاریخ را می‌توانید تغییر دهید):</label>
 				<div class="code-entry">
 				<input id="wzCodeInput" type="text" dir="ltr" autocomplete="off" spellcheck="false"
 				autocapitalize="characters" maxlength="64" placeholder="ABCD-EFGH-JKLM-NPQR-STUV">
+				<input type="date" id="wzCodeDateInput">
 				<button id="wzSetCode">ثبت</button>
 				</div>
 				</div>
 				
 				<div id="wzCodeReady" class="hidden">
-				<p class="hint">✓ کد امروز آماده است.</p>
+				<p class="hint">✓ کد برای این تاریخ آماده است.</p>
 				<div class="code-display" id="wzCodeText"></div>
 				<div class="btn-row">
 				<button id="wzCopyCode">کپی</button>
@@ -621,7 +649,7 @@ a{color:var(--primary)}
 				<p class="tagline">پیامت را رمز کن؛ فقط برای همان روز و همان کد</p>
 				</header>
 				
-				<!-- کد امروز -->
+				<!-- کد امروز / مدیریت کدها -->
 				<section class="card today" aria-labelledby="todayTitle">
 				<div class="today-head">
 				<div>
@@ -631,17 +659,22 @@ a{color:var(--primary)}
 				<div class="badge" id="codeStatus">در حال بررسی…</div>
 				</div>
 				
+				<p class="hint" style="margin-top:0">برای ثبت کد هر روز (تا ۷ روز گذشته)، تاریخ را انتخاب کرده و کد را وارد کنید.</p>
+				
 				<div class="code-entry">
 				<input id="codeInput" type="text" dir="ltr" maxlength="64"
 				autocomplete="off" autocapitalize="characters" spellcheck="false"
-				placeholder="کد امروز را اینجا بچسبان…">
+				placeholder="کد را اینجا بچسبان…">
+				<input type="date" id="codeDateInput">
 				<button id="saveCodeBtn" class="primary">ثبت کد</button>
 				</div>
 				
+				<div class="active-dates" id="activeDatesWrap"></div>
+				
 				<div class="btn-row">
-				<button id="copyMyCodeBtn">کپی کد من</button>
-				<button id="toggleQRBtn">نمایش QR</button>
-				<button id="clearCodesBtn" class="danger">پاک کردن کدها</button>
+				<button id="copyMyCodeBtn">کپی کد امروز</button>
+				<button id="toggleQRBtn">نمایش QR امروز</button>
+				<button id="clearCodesBtn" class="danger">پاک کردن همه کدها</button>
 				</div>
 				
 				<div id="qrBox" class="qr-box hidden">
@@ -808,7 +841,7 @@ a{color:var(--primary)}
 					class AppError extends Error {}
 					
 					/* ============================================================
-					 ۱ ) م*ولد QR Code — حالت byte، سطح M، نسخه ۱ تا ۱۰
+					 ۱ ) م*ولد QR Code
 					 ============================================================ */
 					const QR = (() => {
 						const EXP = new Uint8Array(512);
@@ -1169,7 +1202,9 @@ a{color:var(--primary)}
 						
 						const stored = state.codes[dateStr];
 						const codeClean = stored ? normalizeCode(stored) : null;
-						if (!codeClean) throw new AppError(`کد آن روز را ندارم. کد مربوط به تاریخ ${dateStr} را ثبت کنید.`);
+						if (!codeClean) {
+							throw new AppError(`کد آن روز را ندارم. کد مربوط به تاریخ ${dateStr} را ثبت کنید.`);
+						}
 						
 						let nonce, ct;
 						try { nonce = fromB64url(parts[2]); ct = fromB64url(parts[3]); }
@@ -1306,7 +1341,7 @@ a{color:var(--primary)}
 					}
 					
 					/* ============================================================
-					 ۶ ) ک*ارت «کد امروز» در برنامه‌ی اصلی
+					 ۶ ) ک*ارت «مدیریت کدها»
 					 ============================================================ */
 					function refreshTodayCard() {
 						const t = isoDate();
@@ -1323,6 +1358,26 @@ a{color:var(--primary)}
 							badge.classList.remove('ok');
 						}
 						$('#copyMyCodeBtn').disabled = !clean;
+						
+						// نمایش تاریخ‌های دارای کد
+						const activeWrap = $('#activeDatesWrap');
+						activeWrap.innerHTML = '';
+						const dates = Object.keys(state.codes).sort().reverse();
+						if (dates.length > 0) {
+							activeWrap.innerHTML = '<span>کدهای موجود:</span> ';
+							dates.forEach(d => {
+								const s = document.createElement('span');
+								s.textContent = d;
+								activeWrap.appendChild(s);
+							});
+						} else {
+							activeWrap.innerHTML = '<span style="background:none; border:none; padding:0">هیچ کدی ذخیره نشده است.</span>';
+						}
+						
+						// اگر تاریخ در فیلد خالی بود، پیش‌فرض را امروز بگذار
+						if (!$('#codeDateInput').value) {
+							$('#codeDateInput').value = t;
+						}
 						
 						if (!$('#qrBox').classList.contains('hidden')) renderTodayQr();
 					}
@@ -1378,15 +1433,15 @@ a{color:var(--primary)}
 						const text = $('#plainInput').value;
 						if (!text.trim()) { toast('اول پیامی بنویس.', 'warn'); return; }
 						if (!state.master) {
-							toast('اول «راز اصلی» را تنظیم کن (بخش تنظیم اولیه).', 'warn');
+							toast('اول «راز اصلی» را تنظیم کن.', 'warn');
 							$('#masterSection').open = true;
 							return;
 						}
 						const t = isoDate();
 						const stored = state.codes[t];
-						if (!stored) { toast('کد امروز هنوز ثبت نشده. کد طرف مقابل را وارد کن یا یک کد بساز.', 'warn'); return; }
+						if (!stored) { toast('کد امروز هنوز ثبت نشده. از بخش بالا کد را وارد کن.', 'warn'); return; }
 						const codeClean = normalizeCode(stored);
-						if (!codeClean) { toast('کد امروز نامعتبر است. دوباره ثبت کن.', 'err'); return; }
+						if (!codeClean) { toast('کد امروز نامعتبر است.', 'err'); return; }
 						
 						const btn = $('#encryptBtn');
 						btn.disabled = true;
@@ -1441,6 +1496,14 @@ a{color:var(--primary)}
 						box.textContent = msg;
 						box.classList.remove('hidden');
 						box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+						
+						// اگر خطا مربوط به تاریخ بود، فیلد تاریخ را خودکار پر کن
+						const match = msg.match(/تاریخ (\d{4}-\d{2}-\d{2})/);
+						if (match) {
+							$('#codeDateInput').value = match[1];
+							$('#codeInput').focus();
+							toast('تاریخ پیام در فیلد بالا قرار گرفت. کد آن روز را وارد کنید.', 'warn');
+						}
 					}
 					
 					async function onDecrypt() {
@@ -1462,17 +1525,20 @@ a{color:var(--primary)}
 					}
 					
 					/* ============================================================
-					 ۱ ۰) *ثبت/پاک کردن کد امروز
+					 ۱ ۰) *ثبت/پاک کردن کدها
 					 ============================================================ */
 					function onSaveCode() {
 						const raw = $('#codeInput').value;
+						const dateVal = $('#codeDateInput').value;
 						const clean = normalizeCode(raw);
 						if (!clean) { toast('کد باید ۲۰ کاراکتر Base32 باشد (مثل ABCD-EFGH-JKLM-NPQR-STUV).', 'err'); return; }
-						state.codes[isoDate()] = clean;
+						if (!dateVal) { toast('لطفاً تاریخ را انتخاب کنید.', 'err'); return; }
+						state.codes[dateVal] = clean;
 						saveCodes();
+						purgeOldCodes();
 						$('#codeInput').value = '';
 						refreshTodayCard();
-						toast('کد امروز ثبت شد ✓');
+						toast(`کد برای تاریخ ${dateVal} ثبت شد ✓`);
 					}
 					
 					async function onCopyMyCode() {
@@ -1580,7 +1646,7 @@ a{color:var(--primary)}
 					
 					function onSetMaster() {
 						const bytes = parseMasterInput($('#masterInput').value);
-						if (!bytes) { toast('راز اصلی نامعتبر است. باید ۳۲ بایت Base64url باشد (با یا بدون پیشوند SABAM1:).', 'err'); return; }
+						if (!bytes) { toast('راز اصلی نامعتبر است. باید ۳۲ بایت Base64url باشد.', 'err'); return; }
 						if (state.master) {
 							const same = bytes.length === state.master.length && bytes.every((b, i) => b === state.master[i]);
 							if (!same && !confirm('راز فعلی با راز جدید جایگزین می‌شود. ادامه می‌دهید؟')) return;
@@ -1614,6 +1680,9 @@ a{color:var(--primary)}
 		 $('#wzCodeNone').classList.toggle('hidden', has);
 		 $('#wzCodeReady').classList.toggle('hidden', !has);
 		 if (has) $('#wzCodeText').textContent = formatCode(state.codes[isoDate()]);
+		 if (!$('#wzCodeDateInput').value) {
+			 $('#wzCodeDateInput').value = isoDate();
+		 }
 	 },
 	 finish() {
 		 $('#onboarding').classList.add('hidden');
@@ -1657,9 +1726,10 @@ a{color:var(--primary)}
 					
 					/* --- گام ۲ --- */
 					function wzGenCode() {
-						if (state.codes[isoDate()] && !confirm('کد امروز جایگزین می‌شود. ادامه می‌دهید؟')) return;
+						const t = isoDate();
+						if (state.codes[t] && !confirm('کد امروز جایگزین می‌شود. ادامه می‌دهید؟')) return;
 						const clean = generateDailyCode();
-						state.codes[isoDate()] = clean;
+						state.codes[t] = clean;
 						saveCodes();
 						wizard.refreshStep2();
 						toast('کد امروز ساخته و ثبت شد.');
@@ -1667,12 +1737,15 @@ a{color:var(--primary)}
 					
 					function wzSetCode() {
 						const clean = normalizeCode($('#wzCodeInput').value);
+						const dateVal = $('#wzCodeDateInput').value;
 						if (!clean) { toast('کد باید ۲۰ کاراکتر Base32 باشد.', 'err'); return; }
-						state.codes[isoDate()] = clean;
+						if (!dateVal) { toast('تاریخ را انتخاب کنید.', 'err'); return; }
+						state.codes[dateVal] = clean;
 						saveCodes();
+						purgeOldCodes();
 						$('#wzCodeInput').value = '';
 						wizard.refreshStep2();
-						toast('کد امروز ثبت شد ✓');
+						toast(`کد برای تاریخ ${dateVal} ثبت شد ✓`);
 					}
 					
 					async function wzCopyCode() {
@@ -1698,7 +1771,7 @@ a{color:var(--primary)}
 					}
 					
 					/* ============================================================
-					 ۱ ۴) *افکت سه‌بعدی کارت‌ها (فقط روی دسکتاپ)
+					 ۱ ۴) *افکت سه‌بعدی کارت‌ها (فقط دسکتاپ)
 				============================================================ */
 					function enable3DTilt() {
 						if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -1726,7 +1799,7 @@ a{color:var(--primary)}
 					 ۱ ۵) *اتصال رویدادها
 					 ============================================================ */
 					function bindEvents() {
-						// --- برنامه‌ی اصلی ---
+						// برنامه اصلی
 						$('#saveCodeBtn').addEventListener('click', onSaveCode);
 						$('#codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') onSaveCode(); });
 						$('#copyMyCodeBtn').addEventListener('click', onCopyMyCode);
@@ -1756,7 +1829,7 @@ a{color:var(--primary)}
 							$('#setMasterBtn').addEventListener('click', onSetMaster);
 							$('#masterInput').addEventListener('keydown', e => { if (e.key === 'Enter') onSetMaster(); });
 							
-							// --- ویزارد ---
+							// ویزارد
 							$('#wzGenMaster').addEventListener('click', wzGenMaster);
 							$('#wzSetMaster').addEventListener('click', wzSetMaster);
 							$('#wzMasterInput').addEventListener('keydown', e => { if (e.key === 'Enter') wzSetMaster(); });
@@ -1777,7 +1850,7 @@ a{color:var(--primary)}
 					 ============================================================ */
 					function init() {
 						if (!window.crypto || !window.crypto.subtle) {
-							toast('مرورگر شما از Web Crypto پشتیبانی نمی‌کند. لطفاً از مرورگر به‌روز استفاده کنید.', 'err');
+							toast('مرورگر شما از Web Crypto پشتیبانی نمی‌کند.', 'err');
 						}
 						
 						loadMaster();
@@ -1786,8 +1859,12 @@ a{color:var(--primary)}
 						bindEvents();
 						enable3DTilt();
 						
-						// تعیین نقطه‌ی شروع: اگر راز اصلی و کد امروز هر دو موجودند، مستقیم وارد برنامه شو
+						// تنظیم تاریخ پیش‌فرض در فیلدها
 						const t = isoDate();
+						$('#codeDateInput').value = t;
+						$('#wzCodeDateInput').value = t;
+						
+						// اگر هم راز و هم کد امروز موجود است، مستقیم وارد برنامه شو
 						if (state.master && state.codes[t]) {
 							wizard.finish();
 						} else {
